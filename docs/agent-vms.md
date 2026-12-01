@@ -5,7 +5,7 @@ agents on the Pi:
 
 | VM | Runs | Holds | Size |
 |---|---|---|---|
-| `coder` | Claude Code, Codex, Docker, `gh` | Claude and ChatGPT logins, a GitHub token | 3 vCPU, 6 GiB, 60 GiB disk |
+| `coder` | [omp](https://omp.sh), Docker, `gh` | Claude and ChatGPT logins, a GitHub token | 3 vCPU, 6 GiB, 60 GiB disk |
 | `hermes` | [Hermes Agent](https://github.com/NousResearch/hermes-agent) gateway + dashboard | Hermes's ChatGPT login and memory | 2 vCPU, 3 GiB, 30 GiB disk |
 
 Inside its VM an agent is root: it can install anything, run Docker and use
@@ -63,15 +63,20 @@ Then [check the boundary](#check-the-boundary) and sign in.
 
 ## Sign in (once per VM)
 
-Logins live only inside their VM. Never copy them between VMs: Codex
-replaces its refresh token on use, so a copy breaks the other one.
+Logins live only inside their VM. Sign in separately in each VM; never
+copy credentials between them, since refresh-token rotation can break
+the other login.
 
 **coder** (`ssh agent@coder`):
 
-1. Claude Code: `claude`, then `/login`.
-2. Codex: enable device-code login in ChatGPT's security settings, then
-   `codex login --device-auth`.
-3. GitHub: create a fine-grained token for only the repositories the agent
+1. Run `omp`. In its setup wizard (or `/login` later), sign in to
+   `anthropic` for Claude Pro/Max and `openai-codex-device` for ChatGPT
+   Plus/Pro. Open the supplied link on your laptop and follow the
+   device-code or paste-code instructions in the SSH terminal.
+   The ChatGPT login is stored under `openai-codex`; select that provider
+   (not the API-key provider `openai`) in `/model`. Both subscriptions can
+   be connected without API keys. See [omp's provider guide](https://omp.sh/docs/providers).
+2. GitHub: create a fine-grained token for only the repositories the agent
    works on (Contents and Pull requests: read/write; Metadata: read; with an
    expiry), then `gh auth login --with-token` and `gh auth setup-git`.
    Protect `main` on those repositories with a ruleset that requires a pull
@@ -89,15 +94,15 @@ replaces its refresh token on use, so a copy breaks the other one.
 ```sh
 ssh agent@coder
 tmux new -A -s main          # survives disconnects
-cd ~/work && claude          # or codex
+cd ~/work && omp
 ```
 
 Work leaves the VM as a branch and a pull request; review it on GitHub. A
 dev server the agent starts is at `http://coder:<port>`. Use one git
 worktree per task under `~/work`; one heavy task at a time fits the Pi.
 
-**Claude Code from your phone:** run `claude remote-control` in tmux on
-`coder` and continue in the Claude app.
+**omp from your phone:** SSH to `agent@coder` with a terminal app and attach
+to the same tmux session (`tmux new -A -s main`).
 
 **Hermes from your phone:** with Tailscale on, open
 `https://hermes.<tailnet>.ts.net` and sign in; add it to the home screen.
@@ -119,8 +124,7 @@ HTTPS with the fine-grained token (`gh auth setup-git`) over SSH keys.
 |---|---|
 | Debian packages in the VMs | Automatic (unattended-upgrades) |
 | Tailscale in the VMs | Automatic (`--auto-update`) |
-| Claude Code | Updates itself |
-| Codex | `ssh agent@coder sudo npm install -g @openai/codex@latest` |
+| omp | `ssh agent@coder 'set -o pipefail; curl -fsSL https://omp.sh/install \| sh -s -- --binary'` (reinstalls the latest standalone binary as `agent`) |
 | Hermes | `ssh agent@hermes 'hermes update && sudo systemctl restart hermes-gateway hermes-dashboard'` |
 | Incus and QEMU on the Pi | `sudo apt update && sudo apt upgrade` (on bookworm add `-t bookworm-backports`: backports are not auto-updated), then `sudo incus restart coder hermes` |
 
@@ -144,8 +148,8 @@ sudo incus snapshot restore coder before-x    # roll back
 sudo incus snapshot delete coder before-x     # a snapshot is a full disk copy here
 ```
 
-Restoring `coder` brings back an old Codex token; run `codex login` again if
-it fails.
+Restoring `coder` can bring back an old subscription token; use omp's
+`/login` for the affected provider again if authentication fails.
 
 To rebuild from scratch:
 
