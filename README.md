@@ -18,7 +18,7 @@ reachable only through Tailscale — no exposed ports except Pi-hole DNS.
 - Pi-hole is the one exception: it binds DNS (UDP/TCP 53) directly to the
   Pi's Tailscale IP.
 - AI agents run in [Incus](https://linuxcontainers.org/incus/) VMs, not
-  containers: `coder` (Claude Code, Codex) and `hermes` (Hermes Agent). Each
+  containers: `coder` (omp) and `hermes` (Hermes Agent). Each
   has root inside its VM, reaches only the public internet, and joins the
   tailnet as `tag:agent`. See [Agent VMs](docs/agent-vms.md).
 
@@ -29,7 +29,7 @@ reachable only through Tailscale — no exposed ports except Pi-hole DNS.
 | [dozzle](apps/dozzle) | Container log viewer | `https://dozzle.<tailnet>.ts.net` |
 | [pihole](apps/pihole) | Tailnet-wide DNS + ad blocking | `https://pihole.<tailnet>.ts.net/admin/` |
 | [docktail](infra/docktail) | Publishes the apps above as Tailscale Services | — |
-| [coder](vms/coder) (VM) | Claude Code, Codex, Docker | `ssh agent@coder` |
+| [coder](vms/coder) (VM) | omp, Docker | `ssh agent@coder` |
 | [hermes](vms/hermes) (VM) | Hermes Agent dashboard, signed in with ChatGPT | `https://hermes.<tailnet>.ts.net` |
 
 ## Getting started

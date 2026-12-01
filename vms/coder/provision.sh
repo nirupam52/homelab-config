@@ -1,5 +1,5 @@
 #!/bin/sh
-# Coding-agent VM: Claude Code, Codex, Docker, GitHub CLI. Run once as root by
+# Coding-agent VM: omp, Docker, GitHub CLI. Run once as root by
 # vms/create.sh, after base.sh.
 set -eu
 export DEBIAN_FRONTEND=noninteractive
@@ -11,7 +11,6 @@ apt-get install -y --no-install-recommends \
 systemctl enable --now docker
 usermod -aG docker agent
 
-npm install -g @openai/codex@latest
-
-# Claude Code's native installer; it keeps itself up to date.
-su - agent -c 'set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash'
+# Install the standalone ARM64-compatible binary as agent, not root.
+su - agent -c 'set -o pipefail; curl -fsSL https://omp.sh/install | sh -s -- --binary'
+su - agent -c '"$HOME/.local/bin/omp" --version'
