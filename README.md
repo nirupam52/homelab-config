@@ -19,8 +19,9 @@ reachable only through Tailscale — no exposed ports except Pi-hole DNS.
   Pi's Tailscale IP.
 - AI agents run in [Incus](https://linuxcontainers.org/incus/) VMs, not
   containers: `coder` (omp) and `hermes` (Hermes Agent). Each
-  has root inside its VM, reaches only the public internet, and joins the
-  tailnet as `tag:agent`. See [Agent VMs](docs/agent-vms.md).
+  reaches only the public internet and joins the tailnet as `tag:agent`.
+  The agent is root inside `hermes` but an ordinary user, without `sudo`,
+  inside `coder`. See [Agent VMs](docs/agent-vms.md).
 
 ## Apps
 

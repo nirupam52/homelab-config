@@ -3,6 +3,7 @@
 # the VM's own provision.sh.
 #
 # The agent runs as `agent` with passwordless sudo: the VM is the sandbox.
+# coder/provision.sh removes that sudo rule again.
 # Debian's unattended-upgrades package turns on daily security updates.
 set -eu
 export DEBIAN_FRONTEND=noninteractive
