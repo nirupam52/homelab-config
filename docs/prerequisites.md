@@ -95,7 +95,8 @@ Keep `tag:agent` out of every `src`, out of `autoApprovers` and out of
 Funnel. Tagged devices are not `autogroup:member`, so the VMs cannot use
 Pi-hole either; they resolve names through Incus.
 
-Inside a VM you are root with its logins. For a fresh sign-in before each
+Inside `hermes` the agent is root; inside `coder` it is an ordinary user. Both
+hold their logins. For a fresh sign-in before each
 agent SSH session (every 12 hours by default), set that rule's `action` to
 `"check"`.
 

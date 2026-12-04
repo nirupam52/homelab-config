@@ -5,11 +5,15 @@ agents on the Pi:
 
 | VM | Runs | Holds | Size |
 |---|---|---|---|
-| `coder` | [omp](https://omp.sh), Docker, `gh` | Claude and ChatGPT logins, a GitHub token | 3 vCPU, 6 GiB, 60 GiB disk |
+| `coder` | [omp](https://omp.sh), `gh` | Claude and ChatGPT logins, a GitHub token | 3 vCPU, 6 GiB, 60 GiB disk |
 | `hermes` | [Hermes Agent](https://github.com/NousResearch/hermes-agent) gateway + dashboard | Hermes's ChatGPT login and memory | 2 vCPU, 3 GiB, 30 GiB disk |
 
-Inside its VM an agent is root: it can install anything, run Docker and use
-the web. Nothing else of yours is in there, and it cannot get out.
+In `coder` the agent is an ordinary user: it has no `sudo`, and it is not in
+the `docker` group, because that group gives root. It can install tools in its
+home directory, run them and use the web. Do anything that needs root as
+yourself, from the Pi (see [Admin commands](#admin-commands)). In `hermes`
+the agent is root. Nothing else of yours is in either VM, and the agent cannot
+get out.
 
 ## What keeps the agents in
 
@@ -117,6 +121,20 @@ addresses are blocked on purpose, as is anything IPv6-only. For git, prefer
 HTTPS with the fine-grained token (`gh auth setup-git`) over SSH keys.
 
 **Shell from the Pi:** `sudo incus exec coder -- su - agent`.
+
+## Admin commands
+
+`agent` on `coder` cannot use `sudo`, and every login in the VM is locked, so
+there is no way to become root from inside. Run root commands from the Pi:
+
+```sh
+sudo incus exec coder -- apt-get install -y <package>
+sudo incus exec coder -- docker ps       # Docker is installed; agent cannot use it
+sudo incus exec coder -- bash            # root shell
+```
+
+To give the agent Docker, run `sudo incus exec coder -- usermod -aG docker agent`.
+That gives the agent root in the VM again.
 
 ## Updates
 
